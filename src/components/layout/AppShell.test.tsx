@@ -17,32 +17,25 @@ describe('AppShell & Layer 2 Foundation', () => {
     expect(screen.getByRole('navigation', { name: 'Workspace navigation' })).toBeInTheDocument()
 
     expect(screen.getAllByText(/Unofficial Concept/i).length).toBeGreaterThan(0)
-    expect(screen.getByText(/simulated data/i)).toBeInTheDocument()
+    expect(screen.getAllByText(/simulated data/i).length).toBeGreaterThan(0)
   })
 
-  it('renders disabled planned TopBar controls with accessible names', () => {
+  it('renders functional DateRangeSelector and workspace label without dead CSV stub', () => {
     render(<App />)
 
-    const dateBtn = screen.getByRole('button', { name: 'Date range filter (planned for Layer 4)' })
-    const exportBtn = screen.getByRole('button', { name: 'Export CSV (planned for Layer 6)' })
-
-    expect(dateBtn).toBeDisabled()
-    expect(exportBtn).toBeDisabled()
+    expect(screen.getByRole('group', { name: 'Global date range' })).toBeInTheDocument()
+    expect(screen.getByText('Outreach Workspace')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Export CSV/i })).not.toBeInTheDocument()
   })
 
-  it('renders all six Layer 2 structural placeholders', () => {
+  it('renders Layer 4 dashboard headings without temporary development placeholders', () => {
     render(<App />)
 
-    expect(screen.getByRole('heading', { level: 2, name: 'KPI Overview' })).toBeInTheDocument()
-    expect(
-      screen.getByRole('heading', { level: 2, name: 'Outreach Performance Chart' }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'Outreach Performance' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: 'Conversion Funnel' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 2, name: 'Needs Attention' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 2, name: 'Smart Insights' })).toBeInTheDocument()
-    expect(
-      screen.getByRole('heading', { level: 2, name: 'Campaign Comparison' }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'Operational Snapshots' })).toBeInTheDocument()
+    expect(screen.queryByText(/Upcoming Sections/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Awaiting Layer 3/i)).not.toBeInTheDocument()
   })
 
   it('toggles desktop sidebar collapse state via accessible button', () => {
@@ -57,7 +50,17 @@ describe('AppShell & Layer 2 Foundation', () => {
     expect(expandBtn).toHaveAttribute('aria-expanded', 'false')
   })
 
-  it('opens mobile drawer with inert background, scroll lock, Escape dismissal, and focus restoration', () => {
+  it('opens mobile drawer with inert background, scroll lock, Escape dismissal, and focus restoration on mobile', () => {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn().mockImplementation((query: string) => ({
+        matches: false,
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    )
+
     render(<App />)
 
     const openBtn = screen.getByRole('button', { name: 'Open navigation menu' })

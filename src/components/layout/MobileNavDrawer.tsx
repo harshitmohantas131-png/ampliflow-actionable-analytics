@@ -61,7 +61,12 @@ export function MobileNavDrawer({
       }
     } else if (wasOpenRef.current) {
       wasOpenRef.current = false
-      returnFocusRef.current?.focus()
+      const isDesktop =
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(min-width: 768px)').matches
+      if (!isDesktop) {
+        returnFocusRef.current?.focus()
+      }
     }
   }, [open, onClose, returnFocusRef])
 

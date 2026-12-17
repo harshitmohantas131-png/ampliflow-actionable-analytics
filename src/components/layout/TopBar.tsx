@@ -1,4 +1,5 @@
-import { Calendar, Download, FlaskConical, Menu } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { FlaskConical, Menu } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 
@@ -6,12 +7,14 @@ export interface TopBarProps {
   onOpenMobileNav: () => void
   mobileNavOpen: boolean
   mobileMenuButtonRef: React.RefObject<HTMLButtonElement | null>
+  dateRangeControl?: ReactNode
 }
 
 export function TopBar({
   onOpenMobileNav,
   mobileNavOpen,
   mobileMenuButtonRef,
+  dateRangeControl,
 }: TopBarProps) {
   return (
     <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[var(--color-border)] bg-[var(--color-surface)] px-4 sm:px-6">
@@ -30,8 +33,8 @@ export function TopBar({
         </Button>
 
         <div className="flex items-center gap-2 min-w-0">
-          <span className="truncate text-sm font-semibold text-[var(--color-text-primary)]">
-            Campaign Analytics
+          <span className="truncate text-xs font-medium text-[var(--color-text-secondary)]">
+            Outreach Workspace
           </span>
           <Badge
             variant="neutral"
@@ -43,31 +46,7 @@ export function TopBar({
         </div>
       </div>
 
-      {/* Reserved slots for future Layer 4 (Date Range) & Layer 6 (CSV Export).
-          Disabled native buttons do not rely on hover/focus tooltips to convey status. */}
-      <div className="flex items-center gap-2 shrink-0">
-        <Button
-          variant="outline"
-          size="sm"
-          disabled
-          title="Date-range filter will be enabled in Layer 4"
-          aria-label="Date range filter (planned for Layer 4)"
-        >
-          <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-          <span className="hidden sm:inline">Date range</span>
-        </Button>
-
-        <Button
-          variant="outline"
-          size="sm"
-          disabled
-          title="CSV export will be enabled in Layer 6"
-          aria-label="Export CSV (planned for Layer 6)"
-        >
-          <Download className="h-3.5 w-3.5" aria-hidden="true" />
-          <span className="hidden sm:inline">Export CSV</span>
-        </Button>
-      </div>
+      <div className="flex items-center gap-2 shrink-0">{dateRangeControl}</div>
     </header>
   )
 }

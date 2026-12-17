@@ -1,5 +1,4 @@
-import { BarChart3, ChevronLeft, ChevronRight, FlaskConical, Layers, Sparkles } from 'lucide-react'
-import { Badge } from '@/components/ui/Badge'
+import { BarChart3, ChevronLeft, ChevronRight, FlaskConical } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Separator } from '@/components/ui/Separator'
 import { cn } from '@/lib/utils'
@@ -86,39 +85,9 @@ export function Sidebar({
           <BarChart3 className="h-4 w-4 shrink-0" aria-hidden="true" />
           {!collapsed ? <span>Analytics</span> : null}
         </a>
-
-        {/* Temporary Layer 2 development placeholders (non-interactive, no dead links).
-            Must be removed or replaced by functional navigation before final production release. */}
-        {!collapsed ? (
-          <div className="pt-3">
-            <p className="px-2 pb-1 text-[11px] font-medium uppercase tracking-wider text-[var(--color-text-muted)]">
-              Upcoming Sections
-            </p>
-            <div
-              aria-disabled="true"
-              className="flex items-center justify-between rounded-[var(--radius-md)] px-2.5 py-2 text-sm text-[var(--color-text-muted)] select-none"
-            >
-              <span className="flex items-center gap-2.5">
-                <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Smart Insights</span>
-              </span>
-              <span className="text-[10px] font-medium uppercase tracking-wide">L5</span>
-            </div>
-            <div
-              aria-disabled="true"
-              className="flex items-center justify-between rounded-[var(--radius-md)] px-2.5 py-2 text-sm text-[var(--color-text-muted)] select-none"
-            >
-              <span className="flex items-center gap-2.5">
-                <Layers className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Campaigns</span>
-              </span>
-              <span className="text-[10px] font-medium uppercase tracking-wide">L6</span>
-            </div>
-          </div>
-        ) : null}
       </nav>
 
-      {/* Demo Workspace Indicator */}
+      {/* Demo Workspace Disclosure */}
       <div className="p-3">
         <Separator className="mb-3" />
         {collapsed ? (
@@ -145,13 +114,9 @@ export function Sidebar({
             <p className="mt-1 text-[11px] leading-snug text-[var(--color-text-muted)]">
               Unofficial concept using simulated data. Not affiliated with Ampliflow.
             </p>
-            <div className="mt-2">
-              <Badge variant="info">Layer 2 Foundation</Badge>
-            </div>
           </div>
         )}
       </div>
     </aside>
   )
 }
-

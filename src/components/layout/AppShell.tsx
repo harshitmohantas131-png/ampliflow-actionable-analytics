@@ -5,9 +5,10 @@ import { TopBar } from '@/components/layout/TopBar'
 
 export interface AppShellProps {
   children: ReactNode
+  dateRangeControl?: ReactNode
 }
 
-export function AppShell({ children }: AppShellProps) {
+export function AppShell({ children, dateRangeControl }: AppShellProps) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const mobileMenuButtonRef = useRef<HTMLButtonElement | null>(null)
@@ -58,6 +59,7 @@ export function AppShell({ children }: AppShellProps) {
             onOpenMobileNav={() => setMobileNavOpen(true)}
             mobileNavOpen={mobileNavOpen}
             mobileMenuButtonRef={mobileMenuButtonRef}
+            dateRangeControl={dateRangeControl}
           />
 
           <main

@@ -127,7 +127,13 @@ All implemented in `src/components/ui/`:
 
 ---
 
-## 14. Known Limitations and Deferred Components
-- **Deferred to Layer 3–6:** `DateRangeSelector`, `KpiStrip`, `OutreachChart` (Recharts), `ConversionFunnel`, `NeedsAttentionPanel`, `InsightsPanel`, `CampaignTable`, `CampaignDetailDrawer`, `EmptyState`, `Skeleton`, and `ErrorBoundary`.
-- **Browser Visual Verification:** Subject to Chrome DevTools availability (documented in `docs/reviews/LAYER_02_REVIEW.md`).
+## 14. Layer 4 Dashboard Components & Data Flow
+- **Data Flow:** `App.tsx` (`DashboardView`) holds `dateRange: DateRangeDays` (default `30`) and derives `DashboardAnalytics` via `useMemo(() => getDashboardAnalytics(campaigns, dateRange), [campaigns, dateRange])` from `MOCK_CAMPAIGNS` (6 campaigns, `1,001` generated daily records).
+- **`DateRangeSelector.tsx`:** Accessible `role="group"` segmented control (`7d`, `30d`, `90d`) with `aria-pressed` states.
+- **`MetricCard.tsx` & `KpiStrip.tsx`:** Four primary KPIs (`Invitations Sent`, `Acceptance Rate`, `Overall Reply Rate`, `Meetings Booked`) with `tabular-nums`, `Tooltip` metric definitions, neutral volume delta styling on `Invitations Sent`, and `src/lib/formatters.ts` formatting (`%`, `pp`, `—`, `New`, `No activity`, `Unavailable`).
+- **`OutreachChart.tsx`:** Recharts `LineChart` (`type="linear"` for discrete daily counts) inside `ResponsiveContainer` (`h-[240px] sm:h-[260px]`) with interactive series toggles (`aria-pressed`), range-aware X-axis tick intervals (`0` for 7d, `4` for 30d, `13` for 90d), `isAnimationActive={false}`, custom UTC tooltip, and an expandable accessible `<table>` (`Data table`).
+- **`ConversionFunnel.tsx`:** Four-stage horizontal bar funnel with strictly proportional bar widths (`count / initialCount`), explicit `"from previous stage"` conversion labels, and stage drop-off counts.
+- **`SnapshotSummary.tsx`:** Point-in-time `Pending Invitations` and `Unread Replies` rendered as a 2-up `sm:grid-cols-2` card grid with explicit `As of Dec 17, 2026` badge and partial coverage warnings.
+- **`ErrorBoundary.tsx`:** Class error boundary wrapping the main workspace.
+- **Deferred to Layer 5–6:** `NeedsAttentionPanel`, `InsightsPanel`, `CampaignTable`, `CampaignDetailDrawer`, and CSV export.
 
