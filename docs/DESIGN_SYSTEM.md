@@ -135,5 +135,8 @@ All implemented in `src/components/ui/`:
 - **`ConversionFunnel.tsx`:** Four-stage horizontal bar funnel with strictly proportional bar widths (`count / initialCount`), explicit `"from previous stage"` conversion labels, and stage drop-off counts.
 - **`SnapshotSummary.tsx`:** Point-in-time `Pending Invitations` and `Unread Replies` rendered as a 2-up `sm:grid-cols-2` card grid with explicit `As of Dec 17, 2026` badge and partial coverage warnings.
 - **`ErrorBoundary.tsx`:** Class error boundary wrapping the main workspace.
-- **Deferred to Layer 5–6:** `NeedsAttentionPanel`, `InsightsPanel`, `CampaignTable`, `CampaignDetailDrawer`, and CSV export.
+- **`NeedsAttention.tsx`:** Displays compact queue of top **3** unreviewed alerts by default with `unreviewed` + `high priority` badges, `aria-live="polite"` count summary, `Show all N alerts` / `Show fewer alerts` toggle, `Mark reviewed`, `Undo`, `Show reviewed`, and `Reset`.
+- **`SmartInsights.tsx`:** Strategic-first default (`positive_performance`, `conversion_opportunity`, `insufficient_data`) to avoid duplicating operational alerts; includes `Include alerts (N)` / `Strategic only` toggle, `Show evidence`, `Show more / Show less`, and `Inspect campaign`.
+- **`CampaignDetailDrawer.tsx`:** Lazy-loaded via `React.lazy` + `<Suspense>` on user interaction (`6.98 kB` deferred chunk). Single modal instance gated by `selectedCampaignId !== null`.
+- **Approved Information Architecture:** Heading & UTC period → `KpiStrip` → `OutreachChart` + `ConversionFunnel` → `SnapshotSummary` → `NeedsAttention` + `SmartInsights` → `CampaignComparison`.
 

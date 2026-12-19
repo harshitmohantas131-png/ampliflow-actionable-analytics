@@ -242,4 +242,36 @@ describe('generateCampaignIntelligence unit tests', () => {
     const uniqueIds = new Set(r1.insights.map((i) => i.id))
     expect(uniqueIds.size).toBe(r1.insights.length)
   })
+
+  it('orders high-severity alerts before medium-severity alerts in Needs Attention', () => {
+    const campaigns = [
+      buildSimpleCampaign({
+        id: 'active-high-unread',
+        name: 'Active High Unread',
+        curr: { sent: 100, accepted: 40, replied: 15, meetings: 4 },
+        unread: 12, // medium severity operational attention
+      }),
+      buildSimpleCampaign({
+        id: 'paused-low-unread',
+        name: 'Paused Low Unread',
+        status: 'paused',
+        curr: { sent: 0, accepted: 0, replied: 0, meetings: 0 },
+        unread: 2, // high severity operational attention
+      }),
+      buildSimpleCampaign({
+        id: 'accept-decline',
+        name: 'Accept Decline',
+        curr: { sent: 100, accepted: 26, replied: 10, meetings: 3 }, // -10 pp accept (medium)
+        prev: { sent: 100, accepted: 36, replied: 10, meetings: 3 },
+      }),
+    ]
+
+    const result = generateCampaignIntelligence(getDashboardAnalytics(campaigns, 30))
+    expect(result.alerts[0].severity).toBe('high')
+    expect(result.alerts[0].campaignId).toBe('paused-low-unread')
+
+    const firstMediumIndex = result.alerts.findIndex((a) => a.severity === 'medium')
+    const lastHighIndex = result.alerts.map((a) => a.severity).lastIndexOf('high')
+    expect(lastHighIndex).toBeLessThan(firstMediumIndex)
+  })
 })

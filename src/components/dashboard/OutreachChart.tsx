@@ -18,6 +18,8 @@ import { cn } from '@/lib/utils'
 export interface OutreachChartProps {
   timeSeries: readonly TimeSeriesPoint[]
   dateRange: DateRangeDays
+  title?: string
+  description?: string
 }
 
 type SeriesKey = 'invitationsSent' | 'acceptedInvitations' | 'repliedProspects'
@@ -78,7 +80,12 @@ function CustomChartTooltip({ active, payload, label }: CustomTooltipProps) {
   )
 }
 
-export function OutreachChart({ timeSeries, dateRange }: OutreachChartProps) {
+export function OutreachChart({
+  timeSeries,
+  dateRange,
+  title = 'Outreach Performance',
+  description,
+}: OutreachChartProps) {
   const [visibleSeries, setVisibleSeries] = useState<Record<SeriesKey, boolean>>({
     invitationsSent: true,
     acceptedInvitations: true,
@@ -102,9 +109,9 @@ export function OutreachChart({ timeSeries, dateRange }: OutreachChartProps) {
     <Card className="min-w-0">
       <CardHeader className="flex-wrap gap-3">
         <div className="min-w-0">
-          <CardTitle>Outreach Performance</CardTitle>
+          <CardTitle>{title}</CardTitle>
           <CardDescription>
-            Daily UTC activity across all campaigns ({dateRange}-day window)
+            {description ?? `Daily UTC activity across all campaigns (${dateRange}-day window)`}
           </CardDescription>
         </div>
 

@@ -15,12 +15,44 @@ import type {
 } from './insightTypes'
 import type { DashboardAnalytics } from './types'
 
+const SEVERITY_ORDER: Record<CampaignInsight['severity'], number> = {
+  high: 1,
+  medium: 2,
+  low: 3,
+  info: 4,
+}
+
 function compareInsights(a: CampaignInsight, b: CampaignInsight): number {
   const groupDiff = PRIORITY_GROUP_ORDER[a.category] - PRIORITY_GROUP_ORDER[b.category]
   if (groupDiff !== 0) return groupDiff
 
   const magDiff = b.sortMagnitude - a.sortMagnitude
   if (Math.abs(magDiff) > 1e-12) return magDiff
+
+  const campaignDiff = a.campaignId.localeCompare(b.campaignId)
+  if (campaignDiff !== 0) return campaignDiff
+
+  return a.ruleId.localeCompare(b.ruleId)
+}
+
+/**
+ * Needs Attention alert ordering:
+ * 1. Severity (high -> medium -> low -> info)
+ * 2. Category priority group
+ * 3. Comparable metric magnitude ONLY within equivalent rule types
+ * 4. Stable campaignId then ruleId tie-breaking
+ */
+function compareAlerts(a: CampaignInsight, b: CampaignInsight): number {
+  const severityDiff = SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]
+  if (severityDiff !== 0) return severityDiff
+
+  const groupDiff = PRIORITY_GROUP_ORDER[a.category] - PRIORITY_GROUP_ORDER[b.category]
+  if (groupDiff !== 0) return groupDiff
+
+  if (a.ruleId === b.ruleId) {
+    const magDiff = b.sortMagnitude - a.sortMagnitude
+    if (Math.abs(magDiff) > 1e-12) return magDiff
+  }
 
   const campaignDiff = a.campaignId.localeCompare(b.campaignId)
   if (campaignDiff !== 0) return campaignDiff
@@ -77,12 +109,14 @@ export function generateCampaignIntelligence(
   insights.sort(compareInsights)
 
   // Needs Attention surfaces actionable alerts (declines, unread replies, conversion bottlenecks)
-  const alerts = insights.filter(
-    (item) =>
-      item.category === 'declining_performance' ||
-      item.category === 'operational_attention' ||
-      item.category === 'conversion_opportunity',
-  )
+  const alerts = insights
+    .filter(
+      (item) =>
+        item.category === 'declining_performance' ||
+        item.category === 'operational_attention' ||
+        item.category === 'conversion_opportunity',
+    )
+    .sort(compareAlerts)
 
   return {
     periodKey,

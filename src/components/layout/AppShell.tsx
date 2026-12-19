@@ -6,9 +6,14 @@ import { TopBar } from '@/components/layout/TopBar'
 export interface AppShellProps {
   children: ReactNode
   dateRangeControl?: ReactNode
+  externalModalOpen?: boolean
 }
 
-export function AppShell({ children, dateRangeControl }: AppShellProps) {
+export function AppShell({
+  children,
+  dateRangeControl,
+  externalModalOpen = false,
+}: AppShellProps) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const mobileMenuButtonRef = useRef<HTMLButtonElement | null>(null)
@@ -38,10 +43,10 @@ export function AppShell({ children, dateRangeControl }: AppShellProps) {
         Skip to main content
       </a>
 
-      {/* Background shell wrapper: marked inert while mobile modal drawer is open */}
+      {/* Background shell wrapper: marked inert while any modal drawer is open */}
       <div
         className="flex min-h-screen w-full min-w-0"
-        inert={mobileNavOpen || undefined}
+        inert={mobileNavOpen || externalModalOpen || undefined}
       >
         {/* Desktop & Tablet Sidebar */}
         <div className="hidden md:block shrink-0">

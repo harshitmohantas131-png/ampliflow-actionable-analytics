@@ -83,8 +83,9 @@ describe('Layer 4 Dashboard Integration', () => {
     fireEvent.click(tableBtn)
 
     expect(tableBtn).toHaveAttribute('aria-expanded', 'true')
-    expect(screen.getByRole('table')).toBeInTheDocument()
-    expect(screen.getByText('2026-12-17')).toBeInTheDocument()
+    const dataTableWrapper = document.getElementById('outreach-chart-data-table')!
+    expect(within(dataTableWrapper).getByRole('table')).toBeInTheDocument()
+    expect(within(dataTableWrapper).getByText('2026-12-17')).toBeInTheDocument()
   })
 
   it('renders empty dataset state safely with Unavailable rates and No activity comparisons', () => {

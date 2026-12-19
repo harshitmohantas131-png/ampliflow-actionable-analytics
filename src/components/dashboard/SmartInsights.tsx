@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import {
   AlertTriangle,
+  ArrowRight,
   ChevronDown,
   ChevronUp,
   Info,
@@ -17,6 +18,7 @@ import { formatRatePercent } from '@/lib/formatters'
 export interface SmartInsightsProps {
   insights: readonly CampaignInsight[]
   initialVisibleCount?: number
+  onInspectCampaign?: (campaignId: string, trigger?: HTMLButtonElement | null) => void
 }
 
 const CATEGORY_META: Record<
@@ -28,6 +30,20 @@ const CATEGORY_META: Record<
   conversion_opportunity: { label: 'Opportunity', variant: 'warning', icon: Lightbulb },
   positive_performance: { label: 'Positive', variant: 'success', icon: TrendingUp },
   insufficient_data: { label: 'Low sample', variant: 'neutral', icon: Info },
+}
+
+const STRATEGIC_CATEGORIES: ReadonlySet<InsightCategory> = new Set([
+  'positive_performance',
+  'conversion_opportunity',
+  'insufficient_data',
+])
+
+const STRATEGIC_ORDER: Record<InsightCategory, number> = {
+  positive_performance: 1,
+  conversion_opportunity: 2,
+  insufficient_data: 3,
+  declining_performance: 4,
+  operational_attention: 5,
 }
 
 function EvidenceDetails({ insight }: { insight: CampaignInsight }) {
@@ -132,9 +148,11 @@ function EvidenceDetails({ insight }: { insight: CampaignInsight }) {
 
 export function SmartInsights({
   insights,
-  initialVisibleCount = 5,
+  initialVisibleCount = 4,
+  onInspectCampaign,
 }: SmartInsightsProps) {
   const [showAll, setShowAll] = useState(false)
+  const [includeOperationalAlerts, setIncludeOperationalAlerts] = useState(false)
   const [expandedIds, setExpandedIds] = useState<ReadonlySet<string>>(() => new Set())
 
   const toggleEvidence = (id: string) => {
@@ -149,27 +167,58 @@ export function SmartInsights({
     })
   }
 
-  const visibleInsights = showAll ? insights : insights.slice(0, initialVisibleCount)
-  const hiddenCount = Math.max(0, insights.length - initialVisibleCount)
+  // Differentiate strategic insights from operational/decline alerts shown in Needs Attention
+  const strategicInsights = [...insights]
+    .filter((i) => STRATEGIC_CATEGORIES.has(i.category))
+    .sort((a, b) => STRATEGIC_ORDER[a.category] - STRATEGIC_ORDER[b.category])
+  const alertOnlyCount = insights.length - strategicInsights.length
+
+  const orderedPool = includeOperationalAlerts ? insights : strategicInsights
+  const visibleInsights = showAll ? orderedPool : orderedPool.slice(0, initialVisibleCount)
+  const hiddenCount = Math.max(0, orderedPool.length - initialVisibleCount)
 
   return (
     <Card id="smart-insights" className="min-w-0 scroll-mt-20">
       <CardHeader className="flex-wrap gap-2">
         <div className="min-w-0">
-          <CardTitle>Smart Insights</CardTitle>
+          <div className="flex flex-wrap items-center gap-2">
+            <CardTitle>Smart Insights</CardTitle>
+            <Badge variant="neutral" icon={<Lightbulb className="h-3 w-3" />}>
+              Rule-based insights
+            </Badge>
+          </div>
           <CardDescription>
-            Deterministic observations and suggested next steps from simulated data
+            {includeOperationalAlerts
+              ? 'Showing all deterministic findings including operational alerts'
+              : 'Strategic findings: top performers, positive trends, and conversion opportunities'}
           </CardDescription>
         </div>
-        <Badge variant="neutral" icon={<Lightbulb className="h-3 w-3" />}>
-          Rule-based insights
-        </Badge>
+
+        {alertOnlyCount > 0 ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-pressed={includeOperationalAlerts}
+            onClick={() => setIncludeOperationalAlerts((prev) => !prev)}
+          >
+            {includeOperationalAlerts
+              ? 'Strategic only'
+              : `Include alerts (${alertOnlyCount})`}
+          </Button>
+        ) : null}
       </CardHeader>
 
       <CardContent>
         {insights.length === 0 ? (
           <div className="flex min-h-[120px] items-center justify-center rounded-[var(--radius-md)] border border-dashed border-[var(--color-border-strong)] bg-[var(--color-bg)] p-4 text-center text-xs text-[var(--color-text-muted)]">
             No deterministic insights triggered for the selected period.
+          </div>
+        ) : orderedPool.length === 0 ? (
+          <div className="flex min-h-[120px] flex-col items-center justify-center gap-2 rounded-[var(--radius-md)] border border-dashed border-[var(--color-border-strong)] bg-[var(--color-bg)] p-4 text-center text-xs text-[var(--color-text-muted)]">
+            <p>All findings for this period are operational alerts shown in Needs Attention.</p>
+            <Button variant="outline" size="sm" onClick={() => setIncludeOperationalAlerts(true)}>
+              Show all findings ({insights.length})
+            </Button>
           </div>
         ) : (
           <>
@@ -205,7 +254,7 @@ export function SmartInsights({
                       <span className="font-medium">Next step:</span> {insight.suggestedAction}
                     </p>
 
-                    <div className="mt-2">
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
                       <Button
                         variant="ghost"
                         size="sm"
@@ -226,12 +275,30 @@ export function SmartInsights({
                         )}
                       </Button>
 
-                      {isExpanded ? (
-                        <div className="mt-2 rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] p-2.5">
-                          <EvidenceDetails insight={insight} />
-                        </div>
+                      {onInspectCampaign ? (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={(e) =>
+                            onInspectCampaign(
+                              insight.navigationTarget.campaignId,
+                              e.currentTarget,
+                            )
+                          }
+                          aria-label={`Inspect ${insight.campaignName}`}
+                          className="h-6 px-1.5 text-[11px] text-[var(--color-accent-text)]"
+                        >
+                          <span>Inspect campaign</span>
+                          <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                        </Button>
                       ) : null}
                     </div>
+
+                    {isExpanded ? (
+                      <div className="mt-2 rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] p-2.5">
+                        <EvidenceDetails insight={insight} />
+                      </div>
+                    ) : null}
                   </li>
                 )
               })}
@@ -242,6 +309,7 @@ export function SmartInsights({
                 <Button
                   variant="outline"
                   size="sm"
+                  aria-expanded={showAll}
                   onClick={() => setShowAll((prev) => !prev)}
                 >
                   {showAll ? 'Show less' : `Show more (${hiddenCount})`}
