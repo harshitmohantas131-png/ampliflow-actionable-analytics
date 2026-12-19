@@ -1,4 +1,4 @@
-import { BarChart3, ChevronLeft, ChevronRight, FlaskConical } from 'lucide-react'
+import { AlertTriangle, BarChart3, ChevronLeft, ChevronRight, FlaskConical, Lightbulb } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Separator } from '@/components/ui/Separator'
 import { cn } from '@/lib/utils'
@@ -84,6 +84,30 @@ export function Sidebar({
         >
           <BarChart3 className="h-4 w-4 shrink-0" aria-hidden="true" />
           {!collapsed ? <span>Analytics</span> : null}
+        </a>
+
+        <a
+          href="#needs-attention"
+          className={cn(
+            'flex items-center gap-2.5 rounded-[var(--radius-md)] px-2.5 py-2 text-sm font-medium text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-subtle)] hover:text-[var(--color-text-primary)]',
+            collapsed && 'justify-center px-0',
+          )}
+          title={collapsed ? 'Needs Attention' : undefined}
+        >
+          <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+          {!collapsed ? <span>Needs Attention</span> : null}
+        </a>
+
+        <a
+          href="#smart-insights"
+          className={cn(
+            'flex items-center gap-2.5 rounded-[var(--radius-md)] px-2.5 py-2 text-sm font-medium text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-subtle)] hover:text-[var(--color-text-primary)]',
+            collapsed && 'justify-center px-0',
+          )}
+          title={collapsed ? 'Smart Insights' : undefined}
+        >
+          <Lightbulb className="h-4 w-4 shrink-0" aria-hidden="true" />
+          {!collapsed ? <span>Smart Insights</span> : null}
         </a>
       </nav>
 

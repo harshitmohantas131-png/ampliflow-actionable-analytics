@@ -25,4 +25,7 @@ export { getCampaignSnapshots, aggregatePortfolioSnapshots } from './snapshots'
 export { buildConversionFunnel } from './funnel'
 export { buildPortfolioTimeSeries, buildCampaignTimeSeries } from './timeSeries'
 export { getDashboardAnalytics } from './dashboard'
+export * from './insightTypes'
+export { INSIGHT_THRESHOLDS, PRIORITY_GROUP_ORDER } from './insightConstants'
+export { generateCampaignIntelligence } from './insights'
 
