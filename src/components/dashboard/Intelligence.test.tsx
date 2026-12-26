@@ -69,10 +69,15 @@ describe('Layer 5 & 7 SmartInsights & NeedsAttention Integration', () => {
     expect(within(attentionCard).getByText('9 unreviewed')).toBeInTheDocument()
 
     // Mark first (high-priority) alert reviewed -> updates unreviewed & high-priority counts
+    const list = within(attentionCard).getByRole('list', { name: 'Needs attention alerts' })
+    const initialFirstTitle = within(list).getAllByRole('listitem')[0].textContent
     const markBtns = within(attentionCard).getAllByRole('button', { name: /Mark .* as reviewed/i })
     fireEvent.click(markBtns[0])
     expect(within(attentionCard).getByText('8 unreviewed')).toBeInTheDocument()
     expect(within(attentionCard).getByText('1 high priority')).toBeInTheDocument()
+    // Next highest-priority alert enters the compact 3-item queue
+    expect(within(list).getAllByRole('listitem')).toHaveLength(3)
+    expect(within(list).getAllByRole('listitem')[0].textContent).not.toBe(initialFirstTitle)
 
     // KPIs remain unchanged
     expect(within(kpiSection).getByText('2,750')).toBeInTheDocument()

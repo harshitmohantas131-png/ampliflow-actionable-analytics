@@ -5,6 +5,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 
 interface ErrorBoundaryProps {
   children: ReactNode
+  fallbackTitle?: string
+  fallbackMessage?: string
+  fallbackActionLabel?: string
+  onReset?: () => void
+  className?: string
 }
 
 interface ErrorBoundaryState {
@@ -22,26 +27,30 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     console.error('Dashboard render error:', error, info)
   }
 
+  private handleReset = () => {
+    this.setState({ hasError: false })
+    this.props.onReset?.()
+  }
+
   render() {
     if (this.state.hasError) {
       return (
-        <Card className="mx-auto my-8 max-w-lg">
+        <Card className={this.props.className ?? 'mx-auto my-8 max-w-lg'}>
           <CardHeader>
             <div className="flex items-center gap-2 text-[var(--color-critical)]">
               <AlertTriangle className="h-4 w-4" aria-hidden="true" />
-              <CardTitle>Unable to render dashboard</CardTitle>
+              <CardTitle>
+                {this.props.fallbackTitle ?? 'Unable to render dashboard'}
+              </CardTitle>
             </div>
           </CardHeader>
           <CardContent className="space-y-3">
             <p className="text-sm text-[var(--color-text-secondary)]">
-              An unexpected error occurred while rendering the analytics workspace.
+              {this.props.fallbackMessage ??
+                'An unexpected error occurred while rendering the analytics workspace.'}
             </p>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => this.setState({ hasError: false })}
-            >
-              Try again
+            <Button variant="outline" size="sm" onClick={this.handleReset}>
+              {this.props.fallbackActionLabel ?? 'Try again'}
             </Button>
           </CardContent>
         </Card>
@@ -51,4 +60,3 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     return this.props.children
   }
 }
-

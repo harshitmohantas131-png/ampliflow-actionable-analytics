@@ -57,8 +57,15 @@ export function CampaignDetailDrawer({
   returnFocusRef,
 }: CampaignDetailDrawerProps) {
   const drawerRef = useRef<HTMLDivElement | null>(null)
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null)
   const closeBtnRef = useRef<HTMLButtonElement | null>(null)
   const wasOpenRef = useRef(false)
+
+  useEffect(() => {
+    if (open && campaign && scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTop = 0
+    }
+  }, [open, campaign])
 
   useEffect(() => {
     if (open && campaign) {
@@ -164,7 +171,7 @@ export function CampaignDetailDrawer({
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 space-y-4 overflow-y-auto p-5">
+        <div ref={scrollContainerRef} className="flex-1 space-y-4 overflow-y-auto p-5">
           {/* 1. Performance KPIs */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <MetricCard

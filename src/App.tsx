@@ -236,31 +236,40 @@ export function DashboardView({ campaigns = MOCK_CAMPAIGNS }: DashboardViewProps
       </AppShell>
 
       {selectedCampaignId !== null ? (
-        <Suspense
-          fallback={
-            <div
-              role="status"
-              aria-live="polite"
-              className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/30"
-            >
-              <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-xs font-medium text-[var(--color-text-primary)] shadow-md">
-                Loading campaign details…
-              </div>
-            </div>
-          }
+        <ErrorBoundary
+          key={selectedCampaignId}
+          onReset={() => setSelectedCampaignId(null)}
+          fallbackTitle="Unable to load campaign details"
+          fallbackMessage="The campaign detail view failed to load. Close it to return to the dashboard."
+          fallbackActionLabel="Close drawer"
+          className="fixed top-1/2 left-1/2 z-50 w-full max-w-md -translate-x-1/2 -translate-y-1/2 shadow-lg"
         >
-          <CampaignDetailDrawer
-            open
-            campaign={selectedCampaignSummary}
-            dateRange={dateRange}
-            interval={dashboard.windows.current}
-            timeSeries={selectedCampaignTimeSeries}
-            funnel={selectedCampaignFunnel}
-            insights={selectedCampaignInsights}
-            onClose={() => setSelectedCampaignId(null)}
-            returnFocusRef={drawerTriggerRef}
-          />
-        </Suspense>
+          <Suspense
+            fallback={
+              <div
+                role="status"
+                aria-live="polite"
+                className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/30"
+              >
+                <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-xs font-medium text-[var(--color-text-primary)] shadow-md">
+                  Loading campaign details…
+                </div>
+              </div>
+            }
+          >
+            <CampaignDetailDrawer
+              open
+              campaign={selectedCampaignSummary}
+              dateRange={dateRange}
+              interval={dashboard.windows.current}
+              timeSeries={selectedCampaignTimeSeries}
+              funnel={selectedCampaignFunnel}
+              insights={selectedCampaignInsights}
+              onClose={() => setSelectedCampaignId(null)}
+              returnFocusRef={drawerTriggerRef}
+            />
+          </Suspense>
+        </ErrorBoundary>
       ) : null}
     </>
   )

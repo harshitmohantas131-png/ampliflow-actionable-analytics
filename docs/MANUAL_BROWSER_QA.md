@@ -1,7 +1,7 @@
 # Manual Browser QA Checklist
 
 **Project:** Ampliflow – Actionable Analytics Dashboard (Independent, Unofficial Concept)  
-**Target URL:** `http://localhost:5173` (or deployed Vercel preview)
+**Target URL:** Run `npm run build && npm run preview` and open the preview URL (typically `http://localhost:4173`) to verify the **production bundle** (not only the Vite dev server).
 
 Because Chrome DevTools remote debugging (`DevToolsActivePort` ENOENT) was unavailable in the automated environment, please run these checks manually in Chrome before final release approval:
 
