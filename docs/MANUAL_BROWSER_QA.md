@@ -3,7 +3,9 @@
 **Project:** Ampliflow – Actionable Analytics Dashboard (Independent, Unofficial Concept)  
 **Target URL:** Run `npm run build && npm run preview` and open the preview URL (typically `http://localhost:4173`) to verify the **production bundle** (not only the Vite dev server).
 
-Because Chrome DevTools remote debugging (`DevToolsActivePort` ENOENT) was unavailable in the automated environment, please run these checks manually in Chrome before final release approval:
+> **Status (December 26, 2026):** **Developer-confirmed manual functional testing complete** — Harshit manually tested the application in a browser and confirmed that the tested functionality works correctly. Automated headless browser verification, committed screenshots, and itemized per-viewport `scrollWidth` / console logs / downloaded CSV inspection logs are **not** included in this repository.
+
+Because automated Chrome DevTools remote debugging (`DevToolsActivePort` ENOENT) was unavailable in the agent environment, use the checklist below if performing additional post-deployment smoke tests on Vercel:
 
 ---
 

@@ -23,7 +23,7 @@
 - `npm run lint`: **PASS** (Exit `0`, 0 errors, 0 warnings).
 - `npm run test` (`vitest run`):
   - Outside sandbox (`BypassSandbox: true`): **PASS** (Exit `0`, 2 test files, 10/10 tests passed in `1.71s`, zero warnings).
-  - Inside sandbox: 10/10 tests passed, exited `1` solely due to Windows sandbox `EPERM` when `mlly` probed `C:\Users\harsh\package.json` outside workspace.
+  - Inside sandbox: 10/10 tests passed, exited `1` solely due to Windows sandbox `EPERM` when `mlly` probed `<user-home>/package.json` outside workspace.
 - `npm run build` (`tsc -b && vite build`): **PASS** (Exit `0`, built in `1.08s`).
 - `npm ls --depth=0`: **PASS** (Exit `0`, clean dependency tree).
 - `git diff --check`: **PASS** (Exit `0`, no whitespace errors; benign CRLF/LF notices on Windows).
